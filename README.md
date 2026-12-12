@@ -101,7 +101,7 @@ java -jar /tmp/folio-checks.jar
 
 Core checks cover manifest chunks/Unicode/permission omission, certificate generation and key round-trip, encrypted backup authentication, traversal protection, host validation, capability paths, per-entry HTML isolation, HEAD requests, UTF-8 byte lengths, and disabled/private-network proxy requests. Instrumented checks exercise actual template packaging/signing and Android's APK parser, requested permissions, icon/resource table alignment, labels, and bundled assets.
 
-**Validation:** web tests, production web build, Android debug/release/test APK assembly, and JVM tests have passed in Actions. API-35 emulator export tests run as a required part of the same workflow; consult the latest PR check for their result. Physical-device testing has not been performed.
+**Validation:** [the full Actions run](https://github.com/aa30d/html-to-apk/actions/runs/49026491150) passed web tests, CI-tool regression tests, production web build, Android debug/release/test APK assembly, 72 JVM-core assertions, and API-35 emulator APK-export checks (including custom icons and Android package parsing). Consult the latest PR check for subsequent changes. Physical-device testing has not been performed.
 
 ## Security boundaries & intentional limits
 
@@ -132,4 +132,4 @@ tests/                 Web tests and portable JVM-core checks
 
 برای ساخت APK، صفحهٔ ورودی، نام برنامه و بسته، نسخه و نماد را انتخاب کنید. بسته روی دستگاه امضا می‌شود. برای نصب، فایل ذخیره‌شده را با نصب‌کنندهٔ اندروید باز کنید. **پیش از حذف برنامه از کلید امضا نسخهٔ پشتیبان بگیرید**؛ برای به‌روزرسانی به همان کلید نیاز دارید.
 
-زبان فارسی از تنظیمات قابل انتخاب است و رابط راست‌به‌چپ می‌شود. پیش‌نمایش مرورگر برای آزمایش رابط است؛ ساخت APK و سرور محلی کامل به برنامهٔ اندروید نیاز دارند. اجرای کامل Gradle، آزمون شبیه‌ساز و نصب روی دستگاه هنوز در این محیط انجام نشده‌اند.
+زبان فارسی از تنظیمات قابل انتخاب است و رابط راست‌به‌چپ می‌شود. پیش‌نمایش مرورگر برای آزمایش رابط است؛ ساخت APK و سرور محلی کامل به برنامهٔ اندروید نیاز دارند. ساخت نسخه‌های دیباگ و ریلیز در GitHub Actions انجام می‌شود و هر دو فایل در بخش Artifacts قرار می‌گیرند. نسخهٔ ریلیز بدون تنظیم کلیدهای مخفی امضا، بدون امضا است. نتیجهٔ آزمون شبیه‌ساز را در آخرین اجرای Actions ببینید؛ آزمایش روی دستگاه فیزیکی هنوز انجام نشده است.

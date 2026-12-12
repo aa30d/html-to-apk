@@ -39,11 +39,12 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/folio-release.jks"
             chmod 600 "$RUNNER_TEMP/folio-release.jks"
-            echo "FOLIO_KEYSTORE_PATH=$RUNNER_TEMP/folio-release.jks" >> "$GITHUB_ENV"
+            echo "FOLIO_RELEASE_KEY_PATH=$RUNNER_TEMP/folio-release.jks" >> "$GITHUB_ENV"
           fi
       - name: Assemble debug, release, and instrumented-test APKs
         working-directory: android
         env:
+          FOLIO_KEYSTORE_PATH: ${{ env.FOLIO_RELEASE_KEY_PATH }}
           FOLIO_STORE_PASSWORD: ${{ secrets.FOLIO_STORE_PASSWORD }}
           FOLIO_KEY_ALIAS: ${{ secrets.FOLIO_KEY_ALIAS }}
           FOLIO_KEY_PASSWORD: ${{ secrets.FOLIO_KEY_PASSWORD }}
@@ -64,7 +65,7 @@ jobs:
         run: |
           echo '### APK downloads' >> "$GITHUB_STEP_SUMMARY"
           echo '- `folio-debug-apk`: installable debug build.' >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "${FOLIO_KEYSTORE_PATH:-}" ]; then
+          if [ -n "${FOLIO_RELEASE_KEY_PATH:-}" ]; then
             echo '- `folio-release-apk`: release build signed with the repository release key.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo '- `folio-release-apk`: **unsigned** release build. Configure the four FOLIO signing secrets to produce an installable signed release; no disposable/shared release key is generated.' >> "$GITHUB_STEP_SUMMARY"
