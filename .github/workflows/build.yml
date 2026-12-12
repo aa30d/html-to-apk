@@ -28,7 +28,7 @@ jobs:
       # GitHub's Ubuntu image already supplies Android command-line tools. Avoid
       # downloading/replacing them in setup-android before any build can run.
       - name: Install Android SDK packages
-        run: bash scripts/ci-run.sh bash -c 'sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"'
+        run: bash scripts/ci-run.sh bash scripts/install-android-sdk.sh
       - uses: gradle/actions/setup-gradle@v4
       - name: Prepare optional release signing key
         env:

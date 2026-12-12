@@ -54,16 +54,29 @@ npm ci
 npm run build:android
 # Set ANDROID_HOME, or put sdk.dir=/path/to/Android/Sdk in android/local.properties
 cd android
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```
 
-Output: `android/app/build/outputs/apk/debug/app-debug.apk`.
+Outputs: `android/app/build/outputs/apk/debug/app-debug.apk` and `android/app/build/outputs/apk/release/app-release-unsigned.apk` (or `app-release.apk` when release signing is configured).
 
 `npm run build:android` type-checks and builds the local UI, then copies it into the app assets. The app's Gradle build first assembles `:runtime:assembleRelease` and bundles its unsigned template automatically. No prebuilt APK or signing key is checked into Git. Building directly in Android Studio requires running the npm step first; then open `android/`.
 
 The development/debug Folio APK is signed with the standard local Android debug key. **Exported HTML APKs use the independent on-device Folio identity, not that debug key.** Configure your own release signing before distributing Folio itself.
 
-[CI](.github/workflows/build.yml) installs the SDK, runs the web and JVM tests, assembles the Android app and test APKs, uploads the debug app, and runs APK export/parser checks on an API-35 emulator. The workflow is supplied, not claimed to have run in this workspace.
+[CI](.github/workflows/build.yml) installs the SDK, runs web/JVM tests, assembles debug and release builds plus the instrumented test APK, uploads **both** `folio-debug-apk` and `folio-release-apk` artifacts, and runs APK export/parser checks on an API-35 emulator. APKs are uploaded before emulator tests, so they remain available if a later test fails.
+
+### Optional release signing
+
+Without signing configuration, the release artifact is explicitly **unsigned** and must be signed before installation/distribution. No temporary or shared release key is created. Configure these repository Actions secrets in GitHub settings for signed release artifacts:
+
+| Secret                  | Purpose                                    |
+| ----------------------- | ------------------------------------------ |
+| `FOLIO_KEYSTORE_BASE64` | Base64-encoded release JKS/PKCS12 keystore |
+| `FOLIO_STORE_PASSWORD`  | Keystore password                          |
+| `FOLIO_KEY_ALIAS`       | Signing key alias                          |
+| `FOLIO_KEY_PASSWORD`    | Key password                               |
+
+Keep the original keystore safe; the same key is required for updates. Never put credentials in source files, issues, PR comments, or chat. CI decodes the key into runner-temporary storage and removes it after the job. Fork PRs do not receive these secrets and produce an unsigned release instead. For local builds, set `FOLIO_KEYSTORE_PATH` to your keystore file and the same three password/alias environment variables.
 
 ## Testing
 
