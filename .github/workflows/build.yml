@@ -1,0 +1,101 @@
+name: Build and test Folio
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: folio-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Test CI setup and failure reporting
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - run: npm run build:android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      # GitHub's Ubuntu image already supplies Android command-line tools. Avoid
+      # downloading/replacing them in setup-android before any build can run.
+      - name: Install Android SDK packages
+        run: bash scripts/ci-run.sh bash scripts/install-android-sdk.sh
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare optional release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FOLIO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/folio-release.jks"
+            chmod 600 "$RUNNER_TEMP/folio-release.jks"
+            echo "FOLIO_RELEASE_KEY_PATH=$RUNNER_TEMP/folio-release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Assemble debug, release, and instrumented-test APKs
+        working-directory: android
+        env:
+          FOLIO_KEYSTORE_PATH: ${{ env.FOLIO_RELEASE_KEY_PATH }}
+          FOLIO_STORE_PASSWORD: ${{ secrets.FOLIO_STORE_PASSWORD }}
+          FOLIO_KEY_ALIAS: ${{ secrets.FOLIO_KEY_ALIAS }}
+          FOLIO_KEY_PASSWORD: ${{ secrets.FOLIO_KEY_PASSWORD }}
+        run: bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: folio-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: folio-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - name: Describe APK artifacts
+        run: |
+          echo '### APK downloads' >> "$GITHUB_STEP_SUMMARY"
+          echo '- `folio-debug-apk`: installable debug build.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${FOLIO_RELEASE_KEY_PATH:-}" ]; then
+            echo '- `folio-release-apk`: release build signed with the repository release key.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '- `folio-release-apk`: **unsigned** release build. Configure the four FOLIO signing secrets to produce an installable signed release; no disposable/shared release key is generated.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Run Android JVM unit tests
+        working-directory: android
+        run: bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:testDebugUnitTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          working-directory: android
+          script: bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:connectedDebugAndroidTest
+      - name: Annotate actual test failures
+        if: always()
+        run: python3 scripts/ci-test-report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test-reports
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/reports/androidTests/
+            android/app/build/outputs/androidTest-results/
+      - name: Remove release signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/folio-release.jks"

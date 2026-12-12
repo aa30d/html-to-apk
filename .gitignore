@@ -1,0 +1,13 @@
+node_modules/
+dist/
+android/.gradle/
+**/build/
+android/local.properties
+*.jks
+*.keystore
+.DS_Store
+android/app/src/main/assets/ui/
+.arena/
+
+__pycache__/
+*.pyc
