@@ -82,6 +82,9 @@ jobs:
           profile: pixel_6
           working-directory: android
           script: bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:connectedDebugAndroidTest
+      - name: Annotate actual test failures
+        if: always()
+        run: python3 scripts/ci-test-report.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

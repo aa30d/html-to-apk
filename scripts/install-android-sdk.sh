@@ -20,9 +20,9 @@ if [ -z "$manager" ]; then
   manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
 fi
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
-export PATH="$(dirname "$manager"):$sdk/platform-tools:$PATH"
+export PATH="$(dirname "$manager"):$sdk/platform-tools:$sdk/emulator:$PATH"
 printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
-printf '%s\n%s\n' "$(dirname "$manager")" "$sdk/platform-tools" >> "$GITHUB_PATH"
+printf '%s\n%s\n%s\n' "$(dirname "$manager")" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
 echo "Using Android SDK: $sdk"
 "$manager" --sdk_root="$sdk" --licenses < <(yes) > /dev/null
 "$manager" --sdk_root="$sdk" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
