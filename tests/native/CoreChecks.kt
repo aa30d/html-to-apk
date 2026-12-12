@@ -2,6 +2,7 @@ package dev.folio.checks
 
 import dev.folio.app.BinaryManifest
 import dev.folio.app.SigningCrypto
+import dev.folio.app.TemplateIcon
 import dev.folio.shared.LocalServer
 import java.io.File
 import java.net.Socket
@@ -17,6 +18,15 @@ object CoreChecks {
         var checks=0
         fun checkThat(condition:Boolean,message:String){check(condition){message};checks++}
         try{
+            val png=byteArrayOf(0x89.toByte(),0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0)
+            fun template(vararg paths:String): File {
+                val file=File(root,"template-${java.util.UUID.randomUUID()}.zip")
+                java.util.zip.ZipOutputStream(file.outputStream()).use{zip->paths.forEach{path->zip.putNextEntry(java.util.zip.ZipEntry(path));zip.write(if(path.endsWith(".png"))png else "not an image".toByteArray());zip.closeEntry()}}
+                return file
+            }
+            for(path in listOf("res/drawable/app_icon.png","res/a.png"))java.util.zip.ZipFile(template(path,"resources.arsc","assets/other.png")).use{zip->checkThat(TemplateIcon.find(zip)==path,"Could not discover template icon at $path")}
+            java.util.zip.ZipFile(template("res/a.png","res/b.png")).use{zip->checkThat(runCatching{TemplateIcon.find(zip)}.isFailure,"Ambiguous PNG icons accepted")}
+            java.util.zip.ZipFile(template("assets/icon.png")).use{zip->checkThat(runCatching{TemplateIcon.find(zip)}.isFailure,"Non-resource PNG accepted as icon")}
             val identity=SigningCrypto.createIdentity()
             identity.certificate.verify(identity.certificate.publicKey)
             identity.certificate.checkValidity()

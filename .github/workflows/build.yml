@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Test CI setup and failure reporting
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - run: npm run build:android
       - uses: actions/setup-java@v5
         with:

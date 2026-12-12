@@ -88,19 +88,20 @@ cd android
 ./gradlew :app:connectedDebugAndroidTest  # connected emulator/device required
 ```
 
-The 68 native-core assertions can also run without the Android SDK, using Kotlin/JVM and Java 17:
+The 72 native-core assertions can also run without the Android SDK, using Kotlin/JVM and Java 17:
 
 ```sh
 kotlinc android/shared/src/main/java/dev/folio/shared/LocalServer.kt \
   android/app/src/main/java/dev/folio/app/BinaryManifest.kt \
   android/app/src/main/java/dev/folio/app/SigningCrypto.kt \
+  android/app/src/main/java/dev/folio/app/TemplateIcon.kt \
   tests/native/CoreChecks.kt -include-runtime -d /tmp/folio-checks.jar
 java -jar /tmp/folio-checks.jar
 ```
 
 Core checks cover manifest chunks/Unicode/permission omission, certificate generation and key round-trip, encrypted backup authentication, traversal protection, host validation, capability paths, per-entry HTML isolation, HEAD requests, UTF-8 byte lengths, and disabled/private-network proxy requests. Instrumented checks exercise actual template packaging/signing and Android's APK parser, requested permissions, icon/resource table alignment, labels, and bundled assets.
 
-**Validation in this workspace:** web tests and production build passed; all 68 JVM-core assertions passed; shared/runtime and signing sources compiled against API-35 stubs. Full Gradle assembly, the emulator suite, APK installation, and physical-device testing have **not** been run here. Treat those as release gates, not completed checks.
+**Validation:** web tests, production web build, Android debug/release/test APK assembly, and JVM tests have passed in Actions. API-35 emulator export tests run as a required part of the same workflow; consult the latest PR check for their result. Physical-device testing has not been performed.
 
 ## Security boundaries & intentional limits
 

@@ -1,6 +1,11 @@
 package dev.folio.app
 
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONArray
@@ -27,6 +32,11 @@ class ApkExportInstrumentedTest {
             for(network in listOf(false,true)){
                 val packageName="dev.folio.exporttest."+if(network)"online" else "offline"
                 val options=JSONObject().put("pageId",id).put("name","باغ من").put("packageName",packageName).put("versionName","2.1").put("versionCode",21).put("network",network)
+                if(network){
+                    val bitmap=Bitmap.createBitmap(48,48,Bitmap.Config.ARGB_8888).apply{eraseColor(Color.MAGENTA)}
+                    val bytes=ByteArrayOutputStream().also{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}.toByteArray();bitmap.recycle()
+                    options.put("icon","data:image/png;base64,"+Base64.encodeToString(bytes,Base64.NO_WRAP))
+                }
                 val apk=ApkBuilder(context,LibraryStore(context)).build(options)
                 try{
                     val info=context.packageManager.getPackageArchiveInfo(apk.path,PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNATURES)
@@ -37,6 +47,12 @@ class ApkExportInstrumentedTest {
                     assertTrue("No signing certificate",info.signatures.orEmpty().isNotEmpty())
                     info.applicationInfo!!.sourceDir=apk.path;info.applicationInfo!!.publicSourceDir=apk.path
                     assertEquals("باغ من",context.packageManager.getApplicationLabel(info.applicationInfo!!).toString())
+                    if(network){
+                        val drawable=context.packageManager.getApplicationIcon(info.applicationInfo!!)
+                        val rendered=Bitmap.createBitmap(48,48,Bitmap.Config.ARGB_8888)
+                        drawable.setBounds(0,0,48,48);drawable.draw(Canvas(rendered))
+                        assertEquals("Custom icon was not preserved",Color.MAGENTA,rendered.getPixel(24,24));rendered.recycle()
+                    }
                     val bytes=apk.readBytes();val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
                     val eocd=(bytes.size-22 downTo maxOf(0,bytes.size-65557)).first{buffer.getInt(it)==0x06054b50}
                     var offset=buffer.getInt(eocd+16);val entries=buffer.getShort(eocd+10).toInt() and 65535

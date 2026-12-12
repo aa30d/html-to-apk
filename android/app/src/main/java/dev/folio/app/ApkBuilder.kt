@@ -28,7 +28,7 @@ class ApkBuilder(private val context: Context, private val library: LibraryStore
             ZipFile(template).use { source ->
                 val original=source.getInputStream(source.getEntry("AndroidManifest.xml")).use{it.readBytes()}
                 val manifest=BinaryManifest.create(packageName,name,version,code,BinaryManifest.iconId(original),network)
-                val iconEntry=source.entries().asSequence().firstOrNull{it.name.endsWith("/app_icon.png")}?.name ?: error("Missing template icon")
+                val iconEntry=TemplateIcon.find(source)
                 val replacement=options.optString("icon").takeIf{it.isNotEmpty()}?.let{normalizeIcon(it)}
                 val counting=CountingOutputStream(unsigned.outputStream())
                 ZipOutputStream(counting).use { out ->
