@@ -1,0 +1,29 @@
+{
+  "name": "folio-html-to-apk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "build:android": "npm run build && node scripts/copy-web.mjs",
+    "format": "prettier --write src tests/*.ts index.html package.json tsconfig.json vite.config.ts README.md .github/workflows/build.yml",
+    "format:check": "prettier --check src tests/*.ts index.html package.json tsconfig.json vite.config.ts README.md .github/workflows/build.yml"
+  },
+  "dependencies": {
+    "lucide": "^0.468.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2"
+  },
+  "license": "CC0-1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
