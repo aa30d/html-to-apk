@@ -99,3 +99,54 @@ jobs:
       - name: Remove release signing material
         if: always()
         run: rm -f "$RUNNER_TEMP/folio-release.jks"
+  min-sdk-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android SDK packages
+        run: bash scripts/ci-run.sh bash scripts/install-android-sdk.sh
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Export a fresh APK on an API-35 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          working-directory: android
+          script: |
+            bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=dev.folio.app.ApkExportInstrumentedTest#saveSmokeApkForLegacyInstall'
+            adb exec-out run-as dev.folio.app cat files/smoke.apk > /tmp/smoke.apk
+            test -s /tmp/smoke.apk
+      - name: Install and launch the exported APK on an API-18 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 18
+          arch: x86
+          working-directory: android
+          script: |
+            adb install -r /tmp/smoke.apk
+            adb shell am start -W -n com.folio.smoke/dev.folio.runtime.EntryActivity | grep -q "Status: ok"
+            sleep 3
+            adb shell ps | grep -q com.folio.smoke
+      - name: Annotate actual test failures
+        if: always()
+        run: python3 scripts/ci-test-report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: min-sdk-smoke-reports
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/reports/androidTests/
+            android/app/build/outputs/androidTest-results/
+          if-no-files-found: ignore

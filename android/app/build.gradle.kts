@@ -27,7 +27,7 @@ val bundleRuntime by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("generated/runtimeAssets"))
     rename { "runtime.apk" }
 }
-tasks.named("preBuild") { dependsOn(bundleRuntime); doFirst { check(file("src/main/assets/ui/index.html").exists()) { "Run npm ci && npm run build:android from the repository root first." } } }
+tasks.named("preBuild") { dependsOn(bundleRuntime) }
 dependencies {
     implementation(project(":shared"))
     implementation("androidx.documentfile:documentfile:1.0.1")

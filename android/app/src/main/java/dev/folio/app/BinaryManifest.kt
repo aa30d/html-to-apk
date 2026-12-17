@@ -26,7 +26,8 @@ object BinaryManifest {
         fun int(name:String,value:Int)=Attr(name,"",0x10,value)
         fun bool(name:String,value:Boolean)=Attr(name,"",0x12,if(value)-1 else 0)
         start("manifest",Attr("package",packageName,android=false),int("versionCode",versionCode),Attr("versionName",versionName))
-        start("uses-sdk",int("minSdkVersion",26),int("targetSdkVersion",35));end("uses-sdk")
+        // Android 4.0.3 (API 15) is the oldest version the runtime WebView code supports.
+        start("uses-sdk",int("minSdkVersion",15),int("targetSdkVersion",35));end("uses-sdk")
         if(network){start("uses-permission",Attr("name","android.permission.INTERNET"));end("uses-permission")}
         start("application",Attr("label",label),Attr("icon","",1,iconId),bool("allowBackup",false),bool("supportsRtl",true),bool("usesCleartextTraffic",network))
         start("activity",Attr("name","dev.folio.runtime.EntryActivity"),bool("exported",true))

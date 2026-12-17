@@ -18,6 +18,7 @@ export interface BuildOptions {
   versionName: string;
   versionCode: number;
   network: boolean;
+  fullscreen: boolean;
   icon?: string;
 }
 export function metadata(html: string, filename: string) {

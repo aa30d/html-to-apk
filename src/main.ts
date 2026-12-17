@@ -57,6 +57,7 @@ let draft: BuildOptions = {
   versionName: "1.0",
   versionCode: 1,
   network: false,
+  fullscreen: false,
 };
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const ic = (name: string, cls = "") =>
@@ -94,7 +95,7 @@ function demoPage(
     path: `${folder}/${title.toLowerCase().replaceAll(" ", "-")}.html`,
     network: index === 3,
     cors: false,
-    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${description}"><style>body{font-family:system-ui,sans-serif;background:#f5f5ed;color:#283b2d;max-width:680px;margin:12vh auto;padding:32px}small{letter-spacing:3px}h1{font-size:clamp(36px,8vw,68px);letter-spacing:-3px}p{line-height:1.8;font-size:20px}button{border:0;background:#d4e8bb;padding:16px 24px;border-radius:28px;color:#283b2d;cursor:pointer}article{border-top:1px solid #c8d2c1;margin-top:50px;padding-top:24px}</style></head><body><small>A LITTLE FOLIO DEMO</small><h1>${title}</h1><p>${description}</p><button onclick="document.getElementById('note').hidden=false">A little reminder ↗</button><article id="note" hidden>Small things, made with care, can become something wonderful.</article></body></html>`,
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${description}"><style>body{font-family:system-ui,sans-serif;background:#f5f5ed;color:#283b2d;max-width:680px;margin:12vh auto;padding:32px}h1{font-size:clamp(36px,8vw,68px);letter-spacing:-3px}p{line-height:1.8;font-size:20px}</style></head><body><h1>${title}</h1><p>${description}</p></body></html>`,
   };
 }
 function seed() {
@@ -109,52 +110,52 @@ function seed() {
   }
   pages = [
     demoPage(
-      "A slower kind of Sunday",
-      "A little journal for ordinary days and the good things in between.",
+      "Welcome",
+      "A short introduction to this example collection.",
       "flower-2",
       "sage",
       0,
-      "Personal",
+      "Work",
     ),
     demoPage(
-      "The recipe box",
-      "Well-loved recipes, a pinch of this, and a little more of that.",
+      "Release notes",
+      "A simple list of changes and versions.",
       "cooking-pot",
       "peach",
       1,
-      "Everyday",
+      "Work",
     ),
     demoPage(
-      "Ideas, loosely collected",
-      "A small space for big thoughts. And all the unfinished ones, too.",
+      "Reading list",
+      "Books and articles worth reading later.",
       "lightbulb",
       "lavender",
       2,
       "Personal",
     ),
     demoPage(
-      "Somewhere new",
-      "Places to go, corners to turn, and a world worth wandering.",
+      "Weather dashboard",
+      "An example page that loads live data from the internet.",
       "compass",
       "blue",
       3,
-      "Projects",
+      "Work",
     ),
     demoPage(
-      "One thing at a time",
-      "Less noise. More focus. A tiny timer for your next good thing.",
+      "Unit converter",
+      "A small calculator for everyday conversions.",
       "timer",
       "yellow",
       4,
-      "Everyday",
+      "Tools",
     ),
     demoPage(
-      "Made of little moments",
-      "A collection of photographs, memories, and things worth keeping.",
+      "Photo gallery",
+      "A grid of example images with captions.",
       "aperture",
       "pink",
       5,
-      "Projects",
+      "Personal",
     ),
   ];
 }
@@ -166,15 +167,14 @@ function render() {
   modalCleanup = undefined;
   document.documentElement.lang = language;
   document.documentElement.dir = language === "fa" ? "rtl" : "ltr";
-  app.innerHTML = `<aside class="sidebar"><a class="brand" href="#" aria-label="Folio home"><span class="brand-symbol">${ic("layers-2")}</span>folio<span class="brand-period">.</span></a><div class="workspace"><span class="workspace-avatar">${ic("sprout")}</span><div><strong>${t.workspaceName}</strong><span>${t.local}</span></div></div><nav aria-label="Main navigation">${navItem("library", "layout-grid", t.library)}${navItem("builder", "package-plus", t.builder)}<div class="nav-divider"></div>${navItem("settings", "sliders-horizontal", t.settings)}</nav><div class="sidebar-bottom"><div class="local-badge">${ic("shield-check")}<span>${t.privacy}</span></div><button class="language-toggle" data-action="language">${ic("languages")}<span>${language === "fa" ? "English" : "فارسی"}</span>${ic("arrow-up-right")}</button><p>FOLIO / 1.0.0 <span>♡</span></p></div></aside>
-  <div class="main-shell"><header class="topbar"><div class="breadcrumb">${ic(view === "builder" ? "package-plus" : view === "settings" ? "sliders-horizontal" : "layout-grid")}<span>${t.workspace}</span><span class="crumb-slash">/</span><strong>${view === "builder" ? t.builder : view === "settings" ? t.settings : t.library}</strong></div><div class="top-actions"><span class="device-pill"><span></span>${native ? t.onDevice : t.preview}</span><button class="round-button" data-action="how" aria-label="${t.heroLink}">${ic("circle-help")}</button><span class="avatar">F</span></div></header>
+  app.innerHTML = `<aside class="sidebar"><a class="brand" href="#" aria-label="Folio home"><span class="brand-symbol">${ic("layers-2")}</span>folio<span class="brand-period">.</span></a><div class="workspace"><span class="workspace-avatar">${ic("sprout")}</span><div><strong>${t.workspaceName}</strong><span>${t.local}</span></div></div><nav aria-label="Main navigation">${navItem("library", "layout-grid", t.library)}${navItem("builder", "package-plus", t.builder)}<div class="nav-divider"></div>${navItem("settings", "sliders-horizontal", t.settings)}</nav><div class="sidebar-bottom"><div class="local-badge">${ic("shield-check")}<span>${t.privacy}</span></div><button class="language-toggle" data-action="language">${ic("languages")}<span>${language === "fa" ? "English" : "فارسی"}</span>${ic("arrow-up-right")}</button><p>Folio 1.0.0</p></div></aside>
+  <div class="main-shell"><header class="topbar"><div class="breadcrumb">${ic(view === "builder" ? "package-plus" : view === "settings" ? "sliders-horizontal" : "layout-grid")}<span>${t.workspace}</span><span class="crumb-slash">/</span><strong>${view === "builder" ? t.builder : view === "settings" ? t.settings : t.library}</strong></div><div class="top-actions"><span class="device-pill"><span></span>${native ? t.onDevice : t.preview}</span><button class="round-button" data-action="how" aria-label="${t.howTitle}">${ic("circle-help")}</button><span class="avatar">F</span></div></header>
   <main>${view === "library" ? library() : view === "builder" ? builder() : settings()}</main><footer><span>${ic("sprout")}${t.footer}</span><span>${ic("lock-keyhole")}${t.privacy}</span></footer></div><input type="file" id="folder-input" webkitdirectory multiple hidden><input type="file" id="html-input" accept=".html,.htm,text/html" hidden><input type="file" id="icon-input" accept="image/png,image/jpeg" hidden><div id="modal-root"></div>`;
   refreshIcons();
   bindInputs();
 }
 function library() {
   return `<section class="page-heading"><div><h1>${t.library}<span class="heading-dot">.</span></h1><p>${t.libraryDesc}</p></div><div class="heading-actions"><button class="button secondary" data-action="import-html">${ic("file-plus-2")}${t.importHtml}</button><button class="button primary" data-action="import-folder">${ic("folder-plus")}${t.importFolder}</button></div></section>
-  <section class="hero"><div class="hero-content"><span class="eyebrow"><span></span>${t.eyebrow}</span><h2>${t.heroTitle.replace("\n", "<br>")}</h2><p>${t.heroText.replace("\n", "<br>")}</p><div class="hero-actions"><button class="button dark" data-view="builder">${t.heroCta}${ic("arrow-up-right")}</button><button class="text-button" data-action="how">${t.heroLink}${ic("arrow-right")}</button></div></div>${heroArt()}<div class="hero-caption">a little html. a lot of you. ${ic("sparkles")}</div></section>
   <div class="collection-heading"><div><h2>${t.recent}</h2><span class="count-badge">${pages.length}</span></div><button class="quiet-button folder-switch ${folderMode ? "selected" : ""}" data-action="folders">${ic(folderMode ? "layout-grid" : "folders")}${folderMode ? t.all : t.folderView}</button></div>
   <div class="collection-toolbar"><div class="filter-tabs" role="group" aria-label="${t.all}">${[
     ["all", "layout-grid", t.all],
@@ -188,10 +188,7 @@ function library() {
     .join(
       "",
     )}</div><div class="search-sort"><label class="search-box">${ic("search")}<input id="search" placeholder="${t.search}" value="${e(query)}" aria-label="${t.search}"><kbd>/</kbd></label><select id="sort" aria-label="${t.newest}"><option value="recent" ${sort === "recent" ? "selected" : ""}>${t.newest}</option><option value="az" ${sort === "az" ? "selected" : ""}>${t.az}</option></select></div></div>
-  <div id="collection">${collection()}</div><div class="library-note">${ic("hard-drive")}<span>${pages.length} ${t.pages}<span class="note-dot">·</span>${new Set(pages.map((p) => p.folder)).size} ${t.folders}<span class="note-dot">·</span>${t.local}</span><span class="note-right">${ic("leaf")}${t.lightWeb}</span></div>`;
-}
-function heroArt() {
-  return `<div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span><span class="art-dot"></span><div class="code-window"><div class="code-top"><b></b><b></b><b></b><span>index.html</span></div><div class="code-lines"><span>&lt;html&gt;</span><span> &lt;head&gt;</span><span>  &lt;title&gt;<em>My little world</em></span><span> &lt;/head&gt;</span><span> &lt;body&gt;</span><span>  <em>Something wonderful.</em></span><span> &lt;/body&gt;</span><span>&lt;/html&gt;</span></div></div><div class="art-arrow">${ic("arrow-up-right")}</div><div class="art-phone"><div class="phone-camera"></div><div class="mini-flower">${ic("flower-2")}</div><strong>Hello,<br>little world.</strong><span>A little idea, brought to life.</span><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-button">Made by you ${ic("heart")}</div></div><span class="art-sticker">100% yours ${ic("check")}</span></div>`;
+  <div id="collection">${collection()}</div><div class="library-note">${ic("hard-drive")}<span>${pages.length} ${t.pages}<span class="note-dot">·</span>${new Set(pages.map((p) => p.folder)).size} ${t.folders}<span class="note-dot">·</span>${t.local}</span></div>`;
 }
 function collection() {
   let filtered = pages.filter(
@@ -209,13 +206,13 @@ function collection() {
     return `<div class="empty-state">${ic(pages.length ? "search-x" : "sprout")}<h3>${pages.length ? t.noMatches : t.noPages}</h3><p>${pages.length ? t.noMatchesDesc : t.noPagesDesc}</p>${!pages.length ? `<button class="button primary" data-action="import-folder">${ic("folder-plus")}${t.importFolder}</button>` : ""}</div>`;
   if (folderMode && !folder)
     return `<div class="folder-grid">${[...new Set(filtered.map((p) => p.folder))].map((f) => `<button class="folder-card" data-folder="${e(f)}">${ic("folder")}<strong>${e(f || "Imported")}</strong><span>${filtered.filter((p) => p.folder === f).length} ${t.pages}</span>${ic("arrow-up-right")}</button>`).join("")}</div>`;
-  return `${folder ? `<button class="quiet-button back-folder" data-action="folder-back">${ic("arrow-left")}${t.collectionView}<span>/ ${e(folder)}</span></button>` : ""}<div class="page-grid">${filtered.map((p) => `<article class="page-card ${p.color}"><div class="card-top"><button class="page-emblem" data-open="${e(p.id)}" aria-label="${t.open}: ${e(p.title)}">${ic(p.symbol)}</button><button class="card-menu round-button" data-permissions="${e(p.id)}" aria-label="${t.pageSettings}: ${e(p.title)}">${ic("ellipsis")}</button></div><button class="card-main" data-open="${e(p.id)}"><h3>${e(p.title)}</h3><p>${e(p.description || (language === "fa" ? "جای ایدهٔ بعدی شما." : "A little space for your next idea."))}</p></button><div class="card-bottom"><span class="status ${p.network ? "online" : ""}">${ic(p.network ? "globe-2" : "wifi-off")}${p.network ? t.networkOn : t.networkOff}</span><button class="card-arrow" data-open="${e(p.id)}" aria-label="${t.open}">${ic("arrow-up-right")}</button></div></article>`).join("")}<button class="add-card" data-action="import-html"><span>${ic("plus")}</span><strong>${t.importHtml}</strong><small>${language === "fa" ? "جا برای ایدهٔ بعدی شما" : "Make room for your next idea"}</small></button></div>`;
+  return `${folder ? `<button class="quiet-button back-folder" data-action="folder-back">${ic("arrow-left")}${t.collectionView}<span>/ ${e(folder)}</span></button>` : ""}<div class="page-grid">${filtered.map((p) => `<article class="page-card ${p.color}"><div class="card-top"><button class="page-emblem" data-open="${e(p.id)}" aria-label="${t.open}: ${e(p.title)}">${ic(p.symbol)}</button><button class="card-menu round-button" data-permissions="${e(p.id)}" aria-label="${t.pageSettings}: ${e(p.title)}">${ic("ellipsis")}</button></div><button class="card-main" data-open="${e(p.id)}"><h3>${e(p.title)}</h3><p>${e(p.description || (language === "fa" ? "بدون توضیح" : "No description."))}</p></button><div class="card-bottom"><span class="status ${p.network ? "online" : ""}">${ic(p.network ? "globe-2" : "wifi-off")}${p.network ? t.networkOn : t.networkOff}</span><button class="card-arrow" data-open="${e(p.id)}" aria-label="${t.open}">${ic("arrow-up-right")}</button></div></article>`).join("")}<button class="add-card" data-action="import-html"><span>${ic("plus")}</span><strong>${t.importHtml}</strong></button></div>`;
 }
 function builder() {
-  return `<section class="page-heading"><div><h1>${t.buildTitle}</h1><p>${t.buildDesc}</p></div><span class="small-flower">${ic("sparkles")}</span></section><div class="build-layout"><div class="build-form"><section class="form-panel"><div class="section-title"><span>01</span><div><h2>${t.source}</h2><p>${t.sourceHelp}</p></div></div><label class="field">${t.selected}<select id="build-source"><option value="">${t.choose}</option>${pages.map((p) => `<option value="${e(p.id)}" ${draft.pageId === p.id ? "selected" : ""}>${e(p.title)}</option>`).join("")}</select></label><button class="text-button" data-action="import-html">${ic("plus")}${t.importHtml}</button></section><section class="form-panel"><div class="section-title"><span>02</span><h2>${t.identity}</h2></div><div class="icon-picker"><button id="icon-preview" class="app-icon" data-action="icon">${iconData ? `<img src="${iconData}" alt="">` : ic("sprout")}</button><div><strong>${t.icon}</strong><p>${t.iconHint}</p><button class="text-button" data-action="icon">${t.chooseIcon}${ic("arrow-up-right")}</button></div></div><label class="field">${t.appName}<input id="build-name" maxlength="60" placeholder="My little app" value="${e(draft.name)}"></label><label class="field">${t.package}<input id="build-packageName" dir="ltr" spellcheck="false" value="${e(draft.packageName)}"><small>${language === "fa" ? "شناسهٔ یکتای برنامهٔ اندروید شما" : "A unique identity for your Android app."}</small></label><div class="field-row"><label class="field">${t.version}<input id="build-versionName" dir="ltr" value="${e(draft.versionName)}"></label><label class="field">${t.versionCode}<input id="build-versionCode" dir="ltr" type="number" min="1" max="2100000000" value="${draft.versionCode}"></label></div></section><section class="form-panel"><div class="section-title"><span>03</span><h2>${t.permissions}</h2></div><label class="toggle-row"><div><strong>${t.buildNetwork}</strong><p>${t.buildNetworkHelp}</p></div><input class="switch" type="checkbox" id="build-network" ${draft.network ? "checked" : ""}></label></section><div class="sign-note">${ic("shield-check")}<div><strong>${t.signTitle}</strong><p>${t.signText}</p></div></div><button class="button primary build-submit" data-action="build" ${busy ? "disabled" : ""}>${ic(busy ? "loader-circle" : "package-check")}${busy ? t.building : t.buildAction}${ic("arrow-right")}</button><p class="private-note">${ic("lock-keyhole")}${native ? t.ready : t.previewNote}</p></div><aside class="build-preview"><span class="eyebrow">${t.phoneLabel}</span><div class="preview-phone"><div class="phone-camera"></div><div class="preview-time">9:41 <span>▂▄▆ ▰</span></div><div class="preview-wallpaper"><div class="wallpaper-circle"></div><div class="preview-app-icon">${iconData ? `<img src="${iconData}" alt="">` : ic("sprout")}</div><span id="live-name">${e(draft.name || "My little app")}</span></div><div class="phone-dock">${ic("phone")}${ic("message-circle")}${ic("camera")}</div><div class="phone-bar"></div></div><h3>${t.previewTitle.replace("\n", "<br>")}</h3><p>HTML → APK → ♡</p></aside></div>`;
+  return `<section class="page-heading"><div><h1>${t.buildTitle}</h1><p>${t.buildDesc}</p></div></section><div class="build-layout"><div class="build-form"><section class="form-panel"><div class="section-title"><span>01</span><div><h2>${t.source}</h2><p>${t.sourceHelp}</p></div></div><label class="field">${t.selected}<select id="build-source"><option value="">${t.choose}</option>${pages.map((p) => `<option value="${e(p.id)}" ${draft.pageId === p.id ? "selected" : ""}>${e(p.title)}</option>`).join("")}</select></label><div class="heading-actions"><button class="text-button" data-action="import-html">${ic("plus")}${t.importHtml}</button><button class="text-button" data-action="import-folder">${ic("folder-plus")}${t.importFolder}</button></div></section><section class="form-panel"><div class="section-title"><span>02</span><h2>${t.identity}</h2></div><div class="icon-picker"><button id="icon-preview" class="app-icon" data-action="icon">${iconData ? `<img src="${iconData}" alt="">` : ic("sprout")}</button><div><strong>${t.icon}</strong><p>${t.iconHint}</p><button class="text-button" data-action="icon">${t.chooseIcon}${ic("arrow-up-right")}</button></div></div><label class="field">${t.appName}<input id="build-name" maxlength="60" placeholder="My app" value="${e(draft.name)}"></label><label class="field">${t.package}<input id="build-packageName" dir="ltr" spellcheck="false" value="${e(draft.packageName)}"><small>${language === "fa" ? "شناسهٔ یکتای برنامهٔ اندروید شما" : "A unique identity for your Android app."}</small></label><div class="field-row"><label class="field">${t.version}<input id="build-versionName" dir="ltr" value="${e(draft.versionName)}"></label><label class="field">${t.versionCode}<input id="build-versionCode" dir="ltr" type="number" min="1" max="2100000000" value="${draft.versionCode}"></label></div></section><section class="form-panel"><div class="section-title"><span>03</span><h2>${t.options}</h2></div><label class="toggle-row"><div><strong>${t.buildNetwork}</strong><p>${t.buildNetworkHelp}</p></div><input class="switch" type="checkbox" id="build-network" ${draft.network ? "checked" : ""}></label><label class="toggle-row"><div><strong>${t.fullscreen}</strong><p>${t.fullscreenHelp}</p></div><input class="switch" type="checkbox" id="build-fullscreen" ${draft.fullscreen ? "checked" : ""}></label></section><div class="sign-note">${ic("shield-check")}<div><strong>${t.signTitle}</strong><p>${t.signText}</p></div></div><button class="button primary build-submit" data-action="build" ${busy ? "disabled" : ""}>${ic(busy ? "loader-circle" : "package-check")}${busy ? t.building : t.buildAction}${ic("arrow-right")}</button><p class="private-note">${ic("lock-keyhole")}${native ? t.ready : t.previewNote}</p></div><aside class="build-preview"><span class="eyebrow">${t.phoneLabel}</span><div class="preview-phone"><div class="phone-camera"></div><div class="preview-wallpaper"><div class="wallpaper-circle"></div><div class="preview-app-icon">${iconData ? `<img src="${iconData}" alt="">` : ic("sprout")}</div><span id="live-name">${e(draft.name || "My app")}</span></div><div class="phone-dock">${ic("phone")}${ic("message-circle")}${ic("camera")}</div><div class="phone-bar"></div></div></aside></div>`;
 }
 function settings() {
-  return `<section class="page-heading"><div><h1>${t.settings}<span class="heading-dot">.</span></h1><p>${t.settingsDesc}</p></div></section><div class="settings-content"><section class="form-panel"><div class="section-title">${ic("languages")}<h2>${t.language}</h2></div><div class="language-options"><button class="language-card ${language === "en" ? "chosen" : ""}" data-lang="en"><strong>English</strong><span>Hello, little world.</span>${ic(language === "en" ? "circle-check" : "circle")}</button><button class="language-card ${language === "fa" ? "chosen" : ""}" data-lang="fa"><strong>فارسی</strong><span>سلام، دنیای کوچک.</span>${ic(language === "fa" ? "circle-check" : "circle")}</button></div></section><section class="form-panel"><div class="section-title">${ic("palette")}<h2>${t.appearance}</h2></div><p class="muted">${t.appearanceText}</p><label class="toggle-row"><strong>${t.deviceColors}</strong><input class="switch" type="checkbox" id="device-colors" ${localStorage.getItem("folio-dynamic") !== "false" ? "checked" : ""}></label><div class="color-swatches"><span></span><span></span><span></span><span></span><span></span></div></section><section class="form-panel"><div class="section-title">${ic("key-round")}<h2>${t.keyExport}</h2></div><p class="muted">${t.keyExportHelp}</p><div class="heading-actions"><button class="button secondary" data-action="export-key">${ic("download")}${t.keyExport}</button><button class="text-button" data-action="import-key">${ic("upload")}${t.keyImport}</button></div></section><section class="about-panel">${ic("sprout")}<h2>${t.about}</h2><p>${t.aboutText}</p><span>Folio 1.0.0 · CC0-1.0</span><button class="text-button" data-action="notices">${language === "fa" ? "مجوزهای وابستگی‌ها" : "Third-party notices"}${ic("arrow-up-right")}</button></section>${!native ? `<p class="preview-notice">${ic("info")}${t.previewNote}</p>` : ""}</div>`;
+  return `<section class="page-heading"><div><h1>${t.settings}<span class="heading-dot">.</span></h1><p>${t.settingsDesc}</p></div></section><div class="settings-content"><section class="form-panel"><div class="section-title">${ic("languages")}<h2>${t.language}</h2></div><div class="language-options"><button class="language-card ${language === "en" ? "chosen" : ""}" data-lang="en"><strong>English</strong>${ic(language === "en" ? "circle-check" : "circle")}</button><button class="language-card ${language === "fa" ? "chosen" : ""}" data-lang="fa"><strong>فارسی</strong>${ic(language === "fa" ? "circle-check" : "circle")}</button></div></section><section class="form-panel"><div class="section-title">${ic("palette")}<h2>${t.appearance}</h2></div><p class="muted">${t.appearanceText}</p><label class="toggle-row"><strong>${t.deviceColors}</strong><input class="switch" type="checkbox" id="device-colors" ${localStorage.getItem("folio-dynamic") !== "false" ? "checked" : ""}></label><div class="color-swatches"><span></span><span></span><span></span><span></span><span></span></div></section><section class="form-panel"><div class="section-title">${ic("key-round")}<h2>${t.keyExport}</h2></div><p class="muted">${t.keyExportHelp}</p><div class="heading-actions"><button class="button secondary" data-action="export-key">${ic("download")}${t.keyExport}</button><button class="text-button" data-action="import-key">${ic("upload")}${t.keyImport}</button></div></section><section class="about-panel">${ic("sprout")}<h2>${t.about}</h2><p>${t.aboutText}</p><span>Folio 1.0.0 · CC0-1.0</span><button class="text-button" data-action="notices">${language === "fa" ? "مجوزهای وابستگی‌ها" : "Third-party notices"}${ic("arrow-up-right")}</button></section>${!native ? `<p class="preview-notice">${ic("info")}${t.previewNote}</p>` : ""}</div>`;
 }
 function bindInputs() {
   document.querySelector("#search")?.addEventListener("input", (ev) => {
@@ -282,11 +279,16 @@ function bindInputs() {
       if (key === "versionCode") draft.versionCode = Number(value);
       else draft[key] = value;
       const live = document.querySelector("#live-name");
-      if (key === "name" && live) live.textContent = value || "My little app";
+      if (key === "name" && live) live.textContent = value || "My app";
     });
   document.querySelector("#build-network")?.addEventListener("change", (ev) => {
     draft.network = (ev.target as HTMLInputElement).checked;
   });
+  document
+    .querySelector("#build-fullscreen")
+    ?.addEventListener("change", (ev) => {
+      draft.fullscreen = (ev.target as HTMLInputElement).checked;
+    });
   document
     .querySelector("#device-colors")
     ?.addEventListener("change", async (ev) => {
@@ -400,10 +402,7 @@ async function importFiles(files: FileList | null) {
     );
     pages.unshift(...added);
     persist();
-    if (view === "builder") {
-      draft.pageId = added[0].id;
-      draft.name = added[0].title;
-    }
+    if (view === "builder") selectEntry(added);
     render();
     toast(`${added.length} ${t.pages} · ${t.local}`);
   } catch (err) {
@@ -480,7 +479,7 @@ async function openPage(id: string) {
     meta.content = policy;
     parsed.head.prepend(meta);
     modal(
-      `<div class="viewer-heading"><strong>${e(p.title)}</strong><span>${t.preview}</span></div><p class="viewer-note">${language === "fa" ? "پیش‌نمایش محدود مرورگر؛ برای سرور محلی کامل از برنامهٔ اندروید استفاده کنید." : "Sandboxed preview. Use Android for full localhost hosting, relative navigation, and CORS proxying."}</p><iframe title="${e(p.title)}" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`,
+      `<div class="viewer-heading"><strong>${e(p.title)}</strong><span>${t.preview}</span></div><p class="viewer-note">${language === "fa" ? "پیش‌نمایش محدود مرورگر؛ برای سرور محلی کامل از برنامهٔ اندروید استفاده کنید." : "Sandboxed preview. Use Android for full localhost hosting, relative navigation, and CORS proxying."}</p><iframe title="${e(p.title)}" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>`,
       true,
     );
     document.querySelector("iframe")!.srcdoc =
@@ -501,6 +500,17 @@ function applyColors(colors: Record<string, string>) {
     if (/^#[0-9a-f]{6}$/i.test(value))
       document.documentElement.style.setProperty(`--${key}`, value);
 }
+/** Prefer the folder's index.html as the build entry page. */
+function selectEntry(added: Page[]) {
+  const entry =
+    added.find((p) => p.path === "index.html") ||
+    added.find((p) => p.path.endsWith("/index.html")) ||
+    added[0];
+  if (!entry) return;
+  draft.pageId = entry.id;
+  draft.name = entry.title;
+  draft.network = !!entry.network;
+}
 async function requestImport(type: string) {
   if (!native) {
     (
@@ -514,10 +524,7 @@ async function requestImport(type: string) {
   try {
     const added = await bridge("import", { type });
     pages.unshift(...added);
-    if (view === "builder" && added.length) {
-      draft.pageId = added[0].id;
-      draft.name = added[0].title;
-    }
+    if (view === "builder") selectEntry(added);
     render();
     if (added.length) toast(`${added.length} ${t.pages} · ${t.local}`);
   } catch (err) {

@@ -10,7 +10,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONArray
 import org.json.JSONObject
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -31,7 +33,7 @@ class ApkExportInstrumentedTest {
             state.writeText(JSONArray().put(JSONObject().put("id",id).put("rootId",rootId).put("path","nested/index.html")).toString())
             for(network in listOf(false,true)){
                 val packageName="dev.folio.exporttest."+if(network)"online" else "offline"
-                val options=JSONObject().put("pageId",id).put("name","باغ من").put("packageName",packageName).put("versionName","2.1").put("versionCode",21).put("network",network)
+                val options=JSONObject().put("pageId",id).put("name","باغ من").put("packageName",packageName).put("versionName","2.1").put("versionCode",21).put("network",network).put("fullscreen",!network)
                 if(network){
                     val bitmap=Bitmap.createBitmap(48,48,Bitmap.Config.ARGB_8888).apply{eraseColor(Color.MAGENTA)}
                     val bytes=ByteArrayOutputStream().also{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}.toByteArray();bitmap.recycle()
@@ -43,6 +45,7 @@ class ApkExportInstrumentedTest {
                     assertNotNull("Android refused the generated APK",info)
                     assertEquals(packageName,info!!.packageName);assertEquals("2.1",info.versionName)
                     assertEquals(21,info.versionCode)
+                    assertEquals("Generated APK must support Android 4.0.3 (API 15)",15,info.applicationInfo!!.minSdkVersion)
                     assertEquals(network,info.requestedPermissions.orEmpty().contains("android.permission.INTERNET"))
                     assertTrue("No signing certificate",info.signatures.orEmpty().isNotEmpty())
                     info.applicationInfo!!.sourceDir=apk.path;info.applicationInfo!!.publicSourceDir=apk.path
@@ -72,9 +75,28 @@ class ApkExportInstrumentedTest {
                         offset+=46+length+extra+comment
                     }
                     assertTrue("Missing resource table",found)
-                    java.util.zip.ZipFile(apk).use{zip->assertNotNull(zip.getEntry("assets/site/nested/index.html"));assertNotNull(zip.getEntry("assets/folio.json"))}
+                    java.util.zip.ZipFile(apk).use{zip->
+                        assertNotNull(zip.getEntry("assets/site/nested/index.html"))
+                        val config=JSONObject(String(zip.getInputStream(zip.getEntry("assets/folio.json")).use{it.readBytes()}))
+                        assertEquals(network,config.getBoolean("network"))
+                        assertEquals(!network,config.getBoolean("fullscreen"))
+                    }
                 }finally{apk.parentFile?.deleteRecursively()}
             }
+        }finally{root.deleteRecursively();if(previous==null)state.delete() else state.writeBytes(previous)}
+    }
+    /** Writes an installable APK to files/ so the min-sdk-smoke CI job can pull it and install it on API 18. */
+    @Test fun saveSmokeApkForLegacyInstall() {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val rootId=UUID.randomUUID().toString();val id=UUID.randomUUID().toString()
+        val root=File(ctx.filesDir,"projects/$rootId").apply{mkdirs()}
+        val state=File(ctx.filesDir,"library.json");val previous=state.takeIf{it.exists()}?.readBytes()
+        try{
+            File(root,"index.html").writeText("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Smoke</title></head><body><p>Smoke</p></body></html>")
+            state.writeText(JSONArray().put(JSONObject().put("id",id).put("rootId",rootId).put("path","index.html")).toString())
+            val apk=ApkBuilder(ctx,LibraryStore(ctx)).build(JSONObject().put("pageId",id).put("name","Smoke").put("packageName","com.folio.smoke").put("versionName","1.0").put("versionCode",1).put("network",false).put("fullscreen",false))
+            try{apk.copyTo(File(ctx.filesDir,"smoke.apk"),overwrite=true)}finally{apk.parentFile?.deleteRecursively()}
+            assertTrue(File(ctx.filesDir,"smoke.apk").length()>0)
         }finally{root.deleteRecursively();if(previous==null)state.delete() else state.writeBytes(previous)}
     }
 }

@@ -53,6 +53,9 @@ object CoreChecks {
             var offset=8;var depth=0
             while(offset<offline.size){val type=buffer.getShort(offset).toInt() and 0xffff;val size=buffer.getInt(offset+4);checkThat(size>=8 && offset+size<=offline.size,"Invalid chunk size");if(type==0x102)depth++;if(type==0x103)depth--;checkThat(depth>=0,"Unbalanced XML element");offset+=size}
             checkThat(offset==offline.size && depth==0,"Unbalanced XML document")
+            checkThat(manifestIntAttribute(offline,"uses-sdk","minSdkVersion")==15,"Generated APK must support Android 4.0.3 (API 15)")
+            checkThat(manifestIntAttribute(online,"uses-sdk","minSdkVersion")==15,"Online manifest raised minSdkVersion")
+            checkThat(manifestIntAttribute(offline,"uses-sdk","targetSdkVersion")==35,"targetSdkVersion changed unexpectedly")
 
             File(root,"index.html").writeText("<!doctype html><title>باغ</title><h1>Garden</h1>")
             File(root,"second.html").writeText("<title>Separate policy</title>")
@@ -86,6 +89,40 @@ object CoreChecks {
             }
             println("Native core: $checks checks passed")
         }finally{root.deleteRecursively()}
+    }
+    /** Reads one integer attribute (e.g. minSdkVersion) out of a binary AndroidManifest.xml. */
+    private fun manifestIntAttribute(xml: ByteArray, element: String, attribute: String): Int? {
+        val buf=ByteBuffer.wrap(xml).order(ByteOrder.LITTLE_ENDIAN)
+        fun u16(off:Int)=buf.getShort(off).toInt() and 0xffff
+        fun u32(off:Int)=buf.getInt(off)
+        val pool=8
+        require(u16(pool)==1 && u16(pool+2)==28){"Unexpected string pool header"}
+        val stringsStart=u32(pool+20)
+        fun lengthAt(pos:Int):Pair<Int,Int>{
+            val b=xml[pos].toInt() and 0xff
+            return if(b and 0x80!=0)(((b and 0x7f) shl 8)or(xml[pos+1].toInt() and 0xff)) to pos+2 else b to pos+1
+        }
+        fun string(index:Int):String{
+            val start=pool+stringsStart+u32(pool+28+index*4)
+            val(_,afterUtf16)=lengthAt(start)
+            val(utf8Length,dataStart)=lengthAt(afterUtf16)
+            return String(xml,dataStart,utf8Length,Charsets.UTF_8)
+        }
+        var offset=pool+u32(pool+4)
+        while(offset+8<=xml.size){
+            val type=u16(offset);val size=u32(offset+4)
+            require(size>=8 && offset+size<=xml.size){"Invalid chunk size"}
+            if(type==0x102 && string(u32(offset+20))==element){
+                val attributeStart=offset+16+u16(offset+24)
+                val attributeSize=u16(offset+26);val attributeCount=u16(offset+28)
+                for(i in 0 until attributeCount){
+                    val at=attributeStart+i*attributeSize
+                    if(string(u32(at+4))==attribute && xml[at+15].toInt()==0x10)return u32(at+16)
+                }
+            }
+            offset+=size
+        }
+        return null
     }
     private fun request(url:String,method:String="GET",host:String?=null):String {
         val uri=URI(url)

@@ -20,7 +20,7 @@ class ApkBuilder(private val context: Context, private val library: LibraryStore
     fun build(options: JSONObject): File {
         val page=library.page(options.getString("pageId"));val root=library.root(page)
         val packageName=options.getString("packageName");require(packageName!=context.packageName){"Choose a package name different from Folio itself"}
-        val name=options.getString("name").trim();val version=options.getString("versionName").trim();val code=options.getInt("versionCode");val network=options.optBoolean("network",false)
+        val name=options.getString("name").trim();val version=options.getString("versionName").trim();val code=options.getInt("versionCode");val network=options.optBoolean("network",false);val fullscreen=options.optBoolean("fullscreen",false)
         val temp=File(context.cacheDir,"export-${java.util.UUID.randomUUID()}").apply{mkdirs()}
         try {
             val template=File(temp,"template.apk");context.assets.open("runtime.apk").use{input->template.outputStream().use{input.copyTo(it)}}
@@ -39,14 +39,15 @@ class ApkBuilder(private val context: Context, private val library: LibraryStore
                     }
                     // Include the entire imported root: relative CSS/JS/images and nested pages are retained.
                     root.walkTopDown().filter{it.isFile}.forEach{file->add(out,counting,"assets/site/"+file.relativeTo(root).invariantSeparatorsPath,file.readBytes())}
-                    val config=JSONObject().put("entry",page.getString("path")).put("network",network)
+                    val config=JSONObject().put("entry",page.getString("path")).put("network",network).put("fullscreen",fullscreen)
                     add(out,counting,"assets/folio.json",config.toString().toByteArray())
                 }
             }
             val identity=SigningKeys(context).identity()
             val signer=ApkSigner.SignerConfig.Builder("folio",identity.key,listOf(identity.certificate)).build()
-            ApkSigner.Builder(listOf(signer)).setInputApk(unsigned).setOutputApk(signed).setMinSdkVersion(26).setV1SigningEnabled(false).setV2SigningEnabled(true).setV3SigningEnabled(true).setCreatedBy("Folio").build().sign()
-            val result=ApkVerifier.Builder(signed).setMinCheckedPlatformVersion(26).build().verify()
+            // API 15–23 devices only understand the v1 (JAR) signature; newer devices also get v2/v3.
+            ApkSigner.Builder(listOf(signer)).setInputApk(unsigned).setOutputApk(signed).setMinSdkVersion(15).setV1SigningEnabled(true).setV2SigningEnabled(true).setV3SigningEnabled(true).setCreatedBy("Folio").build().sign()
+            val result=ApkVerifier.Builder(signed).setMinCheckedPlatformVersion(15).build().verify()
             check(result.isVerified){"APK signature verification failed: ${result.errors.joinToString()}"}
             unsigned.delete();template.delete();return signed
         }catch(e:Exception){temp.deleteRecursively();throw e}

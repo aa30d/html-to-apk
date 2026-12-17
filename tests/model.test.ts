@@ -15,6 +15,7 @@ const valid: BuildOptions = {
   versionName: "1.0",
   versionCode: 1,
   network: false,
+  fullscreen: false,
 };
 describe("HTML metadata", () => {
   it("reads title and description rather than file metadata", () => {

@@ -32,7 +32,7 @@ describe("library workspace", () => {
       "Browser preview",
     );
     expect(document.querySelector(".page-card h3")?.textContent).toBe(
-      "A slower kind of Sunday",
+      "Welcome",
     );
   });
   it("filters pages by connection permission and search", async () => {
@@ -41,7 +41,7 @@ describe("library workspace", () => {
     expect(document.querySelectorAll(".page-card")).toHaveLength(1);
     click('[data-filter="all"]');
     const search = document.querySelector<HTMLInputElement>("#search")!;
-    search.value = "recipe";
+    search.value = "weather";
     search.dispatchEvent(new Event("input"));
     expect(document.querySelectorAll(".page-card")).toHaveLength(1);
     search.value = "not-a-real-title";
@@ -86,6 +86,11 @@ describe("library workspace", () => {
     expect(document.querySelector(".private-note")!.textContent).toContain(
       "Android app",
     );
+    const fullscreen =
+      document.querySelector<HTMLInputElement>("#build-fullscreen")!;
+    expect(fullscreen).toBeTruthy();
+    fullscreen.checked = true;
+    fullscreen.dispatchEvent(new Event("change"));
   });
   it("switches to Persian with RTL and back to English", async () => {
     await boot();

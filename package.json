@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "build:android": "npm run build && node scripts/copy-web.mjs",
+    "build:android": "npm run build",
     "format": "prettier --write src tests/*.ts index.html package.json tsconfig.json vite.config.ts README.md .github/workflows/build.yml",
     "format:check": "prettier --check src tests/*.ts index.html package.json tsconfig.json vite.config.ts README.md .github/workflows/build.yml"
   },
