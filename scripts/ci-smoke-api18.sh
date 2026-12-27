@@ -31,7 +31,12 @@ echo "device: $(tr '\n' ' ' < "$OUT/env.txt")"
 
 timeout 180 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 cat "$OUT/install.txt"
-grep -q "Success" "$OUT/install.txt" || fail "adb install failed"
+if ! grep -q "Success" "$OUT/install.txt"; then
+  annotate "install-output" "$OUT/install.txt"
+  python3 -c 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);[print(i.filename,i.file_size,i.compress_type,i.extra.hex()[:40]) for i in z.infolist()]' "$APK" > "$OUT/apk-entries.txt" 2>&1
+  annotate "apk-entries" "$OUT/apk-entries.txt"
+  fail "adb install failed"
+fi
 
 timeout 60 adb shell am start -W -n "$PKG/dev.folio.runtime.EntryActivity" > "$OUT/start.txt" 2>&1
 cat "$OUT/start.txt"
