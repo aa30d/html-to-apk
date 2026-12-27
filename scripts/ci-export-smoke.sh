@@ -12,15 +12,20 @@ annotate() {
   echo "::error title=$1::$text"
 }
 
-bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:connectedDebugAndroidTest \
-  '-Pandroid.testInstrumentationRunnerArguments.class=dev.folio.app.ApkExportInstrumentedTest#saveSmokeApkForLegacyInstall' > "$OUT/gradle.log" 2>&1
+# Install instead of connectedAndroidTest: that task uninstalls the app afterwards, and the APK must still be on the device.
+bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:installDebug :app:installDebugAndroidTest > "$OUT/gradle.log" 2>&1
 rc=$?
 if [ $rc -ne 0 ]; then
   annotate gradle-output "$OUT/gradle.log"
-  timeout 60 adb shell ls -la /sdcard/Android/data/dev.folio.app/files/ > "$OUT/ls.txt" 2>&1
-  annotate device-listing "$OUT/ls.txt"
-  echo "::error::smoke export test failed with exit code $rc"
+  echo "::error::installing debug and test APKs failed with exit code $rc"
   exit $rc
+fi
+
+timeout 300 adb shell am instrument -w -e class 'dev.folio.app.ApkExportInstrumentedTest#saveSmokeApkForLegacyInstall' dev.folio.app.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/instrument.txt" 2>&1
+if ! grep -q "OK (1 test)" "$OUT/instrument.txt"; then
+  annotate instrument-output "$OUT/instrument.txt"
+  echo "::error::smoke export instrumentation did not pass"
+  exit 1
 fi
 
 # Locate the file the instrumented test wrote; the app-specific path can differ between images.
