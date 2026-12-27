@@ -95,8 +95,10 @@ class ApkExportInstrumentedTest {
             File(root,"index.html").writeText("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Smoke</title></head><body><p>Smoke</p></body></html>")
             state.writeText(JSONArray().put(JSONObject().put("id",id).put("rootId",rootId).put("path","index.html")).toString())
             val apk=ApkBuilder(ctx,LibraryStore(ctx)).build(JSONObject().put("pageId",id).put("name","Smoke").put("packageName","com.folio.smoke").put("versionName","1.0").put("versionCode",1).put("network",false).put("fullscreen",false))
-            try{apk.copyTo(File(ctx.filesDir,"smoke.apk"),overwrite=true)}finally{apk.parentFile?.deleteRecursively()}
-            assertTrue(File(ctx.filesDir,"smoke.apk").length()>0)
+            // App-specific external storage is readable with adb pull; run-as is not reliable on every emulator image.
+            val out=File(ctx.getExternalFilesDir(null) ?: error("No app external files directory"),"smoke.apk")
+            try{apk.copyTo(out,overwrite=true)}finally{apk.parentFile?.deleteRecursively()}
+            assertTrue(out.length()>0)
         }finally{root.deleteRecursively();if(previous==null)state.delete() else state.writeBytes(previous)}
     }
 }

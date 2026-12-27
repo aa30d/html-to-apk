@@ -125,8 +125,8 @@ jobs:
           working-directory: android
           script: |
             bash ../scripts/ci-run.sh ./gradlew --stacktrace :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=dev.folio.app.ApkExportInstrumentedTest#saveSmokeApkForLegacyInstall'
-            adb exec-out run-as dev.folio.app cat files/smoke.apk > /tmp/smoke.apk
-            test -s /tmp/smoke.apk
+            adb pull /sdcard/Android/data/dev.folio.app/files/smoke.apk /tmp/smoke.apk
+            python3 -c "import sys,zipfile;sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)" /tmp/smoke.apk
       - name: Install and launch the exported APK on an API-18 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
