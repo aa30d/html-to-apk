@@ -23,6 +23,11 @@ if [ $rc -ne 0 ]; then
   exit $rc
 fi
 
+# Locate the file the instrumented test wrote; the app-specific path can differ between images.
+timeout 60 adb shell 'find /storage /sdcard /data/local/tmp -name smoke.apk 2>/dev/null' > "$OUT/find.txt" 2>&1
+annotate smoke-locations "$OUT/find.txt"
+REMOTE=$(tr -d '\r' < "$OUT/find.txt" | grep -m1 'smoke.apk' || true)
+[ -n "$REMOTE" ] || { echo "::error::smoke.apk not found on device"; exit 1; }
 timeout 120 adb pull "$REMOTE" /tmp/smoke.apk > "$OUT/pull.txt" 2>&1 || { annotate adb-pull "$OUT/pull.txt"; exit 1; }
 python3 -c "import sys,zipfile;sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)" /tmp/smoke.apk || { echo "::error::pulled smoke.apk is not a zip"; exit 1; }
 echo "smoke APK exported: $(stat -c %s /tmp/smoke.apk) bytes"
