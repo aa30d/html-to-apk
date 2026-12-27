@@ -134,10 +134,7 @@ jobs:
           arch: x86
           working-directory: android
           script: |
-            adb install -r /tmp/smoke.apk
-            adb shell am start -W -n com.folio.smoke/dev.folio.runtime.EntryActivity | grep -q "Status: ok"
-            sleep 3
-            adb shell ps | grep -q com.folio.smoke
+            bash ../scripts/ci-smoke-api18.sh /tmp/smoke.apk
       - name: Annotate actual test failures
         if: always()
         run: python3 scripts/ci-test-report.py
